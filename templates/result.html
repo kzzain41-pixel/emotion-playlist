@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Your Emotion Playlist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #283560, #050814);
+      min-height: 100vh;
+      color: #fff;
+      padding: 32px 40px 40px;
+    }
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 32px;
+    }
+    .panel {
+      background: rgba(9, 14, 32, 0.96);
+      border-radius: 26px;
+      padding: 28px 26px 26px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.65);
+      border: 1px solid rgba(119, 143, 255, 0.24);
+    }
+    .tag-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #9aa3e6;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(20, 32, 78, 0.9);
+    }
+    .tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #32d374;
+    }
+    .emotion-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(61, 96, 255, 0.25);
+      font-size: 12px;
+      color: #e5e9ff;
+      text-transform: capitalize;
+    }
+    h2 {
+      font-size: 26px;
+      margin-bottom: 16px;
+    }
+    .face-image {
+      width: 100%;
+      border-radius: 22px;
+      object-fit: cover;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.65);
+    }
+    .note {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #929ad3;
+      line-height: 1.6;
+    }
+    .songs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .songs-header h2 {
+      margin-bottom: 0;
+    }
+    .songs-sub {
+      font-size: 12px;
+      color: #9ea7ef;
+    }
+    .songs-list {
+      max-height: 340px;
+      overflow-y: auto;
+      margin-bottom: 18px;
+      padding-right: 4px;
+    }
+    .song-card {
+      background: radial-gradient(circle at left, rgba(82, 111, 255, 0.18), rgba(9, 14, 32, 0.98));
+      padding: 14px 16px;
+      border-radius: 18px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .song-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 34px rgba(0,0,0,0.6);
+      background: radial-gradient(circle at left, rgba(113, 144, 255, 0.3), rgba(9, 14, 32, 0.98));
+    }
+    .song-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .song-title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .song-artist {
+      font-size: 12px;
+      color: #9ba5e9;
+    }
+    .song-play {
+      font-size: 11px;
+      color: #c7d0ff;
+    }
+    .play-pill {
+      font-size: 11px;
+      color: #f5f7ff;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(143, 167, 255, 0.5);
+    }
+    .player-wrapper {
+      margin-top: 10px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000;
+      min-height: 90px;
+    }
+    iframe {
+      border: none;
+      width: 100%;
+      height: 152px;
+    }
+    .error {
+      background: rgba(199, 55, 85, 0.16);
+      border: 1px solid rgba(255, 106, 140, 0.6);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #ffc9d7;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- LEFT: Photo + info -->
+    <div class="panel">
+      <div class="tag-row">
+        <div class="tag">
+          <div class="tag-dot"></div>
+          Emotion Engine · Local Demo
+        </div>
+      </div>
+
+      {% if image_path %}
+        <img src="{{ image_path }}" alt="Uploaded face" class="face-image">
+      {% endif %}
+
+      <p class="note">
+        Your image is used only on this machine – DeepFace reads your expression locally,
+        then you can delete the image anytime. Try another expression (happy, sad, serious)
+        and see how the playlist changes.
+      </p>
+    </div>
+
+    <!-- RIGHT: Songs + player -->
+    <div class="panel">
+      <div class="songs-header">
+        <div>
+          <h2>Songs that match your mood</h2>
+          <p class="songs-sub">
+            {% if songs %}
+              {{ songs|length }} tracks selected for you. Click any song to play its 30-second Spotify preview.
+            {% else %}
+              No tracks selected – please try another photo.
+            {% endif %}
+          </p>
+        </div>
+        <div class="emotion-pill">
+          {{ emotion }}
+        </div>
+      </div>
+
+      {% if error %}
+        <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <div class="songs-list" id="songsList">
+        {% for song in songs %}
+          <div class="song-card"
+               data-embed="{{ song.embed_url }}"
+          >
+            <div class="song-main">
+              <div class="song-title">{{ song.title }}</div>
+              <div class="song-artist">{{ song.artist }}</div>
+              <div class="song-play">Click to play ▶</div>
+            </div>
+            <div class="play-pill">
+              Play
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="player-wrapper" id="playerWrapper">
+        {% if current_track %}
+          <iframe
+            id="spotifyPlayer"
+            src="{{ current_track.embed_url }}"
+            allow="encrypted-media"
+          ></iframe>
+        {% else %}
+          <div style="padding:18px 18px 16px;font-size:13px;color:#aab3ff;">
+            No preview available. Please upload a clear face photo again.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const songCards = document.querySelectorAll('.song-card');
+    const player = document.getElementById('spotifyPlayer');
+    const playerWrapper = document.getElementById('playerWrapper');
+
+    songCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const embedUrl = card.getAttribute('data-embed');
+        if (!embedUrl) return;
+
+        if (player) {
+          player.src = embedUrl;
+        } else {
+          playerWrapper.innerHTML = '';
+          const iframe = document.createElement('iframe');
+          iframe.id = 'spotifyPlayer';
+          iframe.src = embedUrl;
+          iframe.allow = 'encrypted-media';
+          playerWrapper.appendChild(iframe);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
